@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Familieyatzy</title>
+<meta name="description" content="Yatzy og Maxi Yatzy på norsk for hele familien. Ingen innlogging, virker uten nett.">
+<meta name="theme-color" content="#1f5c45">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Familieyatzy">
+<style>
+  :root {
+    --bg: #f6f2ea;
+    --surface: #ffffff;
+    --surface-2: #efe9dd;
+    --text: #1d2420;
+    --muted: #5f6b64;
+    --line: #ddd5c6;
+    --accent: #1f5c45;
+    --accent-ink: #ffffff;
+    --felt: #24654c;
+    --felt-2: #1b4f3b;
+    --die: #fffdf8;
+    --pip: #1d2420;
+    --gold: #e0a526;
+    --opt: #2f6fb0;
+    --danger: #b3402f;
+    --radius: 14px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141816; --surface: #1d2320; --surface-2: #252c28; --text: #eef1ee; --muted: #a5b0aa;
+      --line: #333c37; --accent: #3f9a76; --felt: #1d4d3b; --felt-2: #163c2e; --die: #f4f1ea;
+      --opt: #7fb3ea; --danger: #e07a69; color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 16px; }
+  h1, h2 { line-height: 1.15; margin: 0 0 12px; }
+  h1 { font-size: 34px; letter-spacing: -0.02em; }
+  h2 { font-size: 21px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+  button, select, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: .45; }
+  .btn {
+    display: block; width: 100%; min-height: 56px; border: 0; border-radius: var(--radius);
+    background: var(--accent); color: var(--accent-ink); font-weight: 650; font-size: 19px; padding: 12px 16px;
+  }
+  .btn.secondary { background: var(--surface-2); color: var(--text); }
+  .btn.confirm { background: var(--gold); color: #2a1d00; }
+  .btn + .btn { margin-top: 10px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+  .topbar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .topbar h2 { margin: 0; flex: 1; font-size: 19px; }
+  .chip-btn { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 14px; min-height: 44px; }
+
+  /* Start */
+  .brand { display: flex; align-items: center; gap: 12px; margin: 8px 0 18px; }
+  .brand img { width: 56px; height: 56px; }
+  .brand p { margin: 0; }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mode {
+    border: 2px solid var(--line); background: var(--surface); border-radius: var(--radius);
+    padding: 14px 12px; text-align: left; min-height: 84px;
+  }
+  .mode strong { display: block; font-size: 19px; }
+  .mode span { color: var(--muted); font-size: 15px; }
+  .mode[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  #players { list-style: none; margin: 0 0 10px; padding: 0; }
+  .player-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 44px; gap: 8px; margin-bottom: 8px; }
+  .player-row input, .player-row select {
+    min-height: 48px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); padding: 0 10px; min-width: 0;
+  }
+  .icon-btn { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); min-height: 48px; }
+  .records { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 15px; }
+  .records div { background: var(--surface-2); border-radius: 10px; padding: 10px; }
+  .records b { display: block; font-size: 22px; }
+
+  /* Spill */
+  .turn { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .turn strong { font-size: 20px; }
+  .table-felt {
+    background: radial-gradient(ellipse at top, var(--felt), var(--felt-2));
+    border-radius: 18px; padding: 18px 10px 14px; margin-bottom: 12px;
+  }
+  .dice { display: flex; justify-content: center; gap: 8px; flex-wrap: nowrap; }
+  .die {
+    flex: 1 1 0; min-width: 0; max-width: 64px; aspect-ratio: 1; border: 0; border-radius: 14%; background: var(--die);
+    display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 7px;
+    box-shadow: 0 3px 0 rgba(0,0,0,.25), 0 6px 14px rgba(0,0,0,.25); position: relative;
+    transition: transform .15s ease;
+  }
+  .die i { display: block; width: 72%; height: 72%; border-radius: 50%; place-self: center; }
+  .die i.on { background: var(--pip); }
+  .die.blank { opacity: .35; }
+  .die[aria-pressed="true"] { transform: translateY(-8px); outline: 4px solid var(--gold); outline-offset: 2px; }
+  .die[aria-pressed="true"]::after {
+    content: "HOLDT"; position: absolute; left: 50%; bottom: -26px; transform: translateX(-50%);
+    font: 700 11px/1 system-ui, sans-serif; letter-spacing: .06em; color: var(--gold);
+  }
+  .die.rolling { animation: tumble .45s ease; }
+  @keyframes tumble {
+    0% { transform: rotate(0) scale(1); } 30% { transform: rotate(-25deg) scale(.85); }
+    65% { transform: rotate(18deg) scale(1.08); } 100% { transform: rotate(0) scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) { .die.rolling { animation: none; } }
+  .hint { text-align: center; color: #d9efe5; font-size: 14px; margin: 26px 0 0; min-height: 20px; }
+  .actions { margin-bottom: 14px; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--radius); overflow: hidden; font-size: 16px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 0; text-align: center; height: 40px; }
+  thead th { background: var(--surface-2); font-size: 14px; padding: 6px 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70px; }
+  thead th.cur { background: var(--accent); color: var(--accent-ink); }
+  tbody th { text-align: left; font-weight: 500; padding-left: 10px; white-space: nowrap; }
+  td.filled { font-weight: 600; }
+  td.opt button {
+    width: 100%; height: 40px; border: 0; background: transparent; color: var(--opt); font-weight: 700;
+  }
+  td.opt.zero button { color: var(--muted); font-weight: 500; }
+  td.opt.pending button { background: var(--gold); color: #2a1d00; }
+  tr.sum th, tr.sum td { background: var(--surface-2); font-weight: 700; }
+  tr.total th, tr.total td { background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: 18px; }
+  td small { font-weight: 500; color: var(--muted); font-size: 12px; }
+
+  /* Overlegg */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.55); display: grid; place-items: center; padding: 16px; z-index: 10;
+  }
+  .overlay[hidden] { display: none; }
+  .overlay .card { width: 100%; max-width: 420px; max-height: 86vh; overflow: auto; }
+  .handoff { text-align: center; }
+  .handoff strong { display: block; font-size: 30px; margin: 4px 0 16px; }
+
+  .bars { display: grid; gap: 6px; margin: 10px 0 14px; }
+  .bar { display: grid; grid-template-columns: 22px 1fr 76px; gap: 8px; align-items: center; font-size: 14px; }
+  .bar span.track { background: var(--surface-2); border-radius: 6px; height: 14px; overflow: hidden; }
+  .bar span.fill { display: block; height: 100%; background: var(--accent); }
+  .log { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+  .log li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .log .face { display: inline-block; min-width: 20px; padding: 0 4px; margin-right: 2px; border-radius: 4px; background: var(--surface-2); text-align: center; font-weight: 700; }
+  .log .face.new { background: var(--accent); color: var(--accent-ink); }
+
+  /* Slutt */
+  .podium { list-style: none; padding: 0; margin: 0 0 14px; }
+  .podium li { display: flex; justify-content: space-between; padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); margin-bottom: 8px; font-size: 19px; }
+  .podium li:first-child { border: 2px solid var(--gold); font-weight: 750; font-size: 22px; }
+  .ad { border: 2px dashed var(--line); border-radius: var(--radius); padding: 18px; text-align: center; color: var(--muted); margin-bottom: 14px; }
+  .ad button { margin-top: 8px; }
+  .rules dt { font-weight: 650; margin-top: 8px; }
+  .rules dd { margin: 0 0 4px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- START -->
+  <section id="start" hidden>
+    <div class="brand">
+      <img src="icon.svg" alt="">
+      <div><h1>Familieyatzy</h1><p class="muted">For hele familien. Uten innlogging, og den virker uten nett.</p></div>
+    </div>
+
+    <button class="btn confirm" id="continue" hidden>Fortsett spillet</button>
+    <div style="height:14px"></div>
+
+    <div class="card">
+      <h2>Velg spill</h2>
+      <div class="modes">
+        <button class="mode" id="mode-yatzy" aria-pressed="false"><strong>Yatzy</strong><span>5 terninger, klassisk</span></button>
+        <button class="mode" id="mode-maxi" aria-pressed="false"><strong>Maxi Yatzy</strong><span>6 terninger, spar kast</span></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Spillere</h2>
+      <ul id="players"></ul>
+      <button class="btn secondary" id="add-player">+ Legg til spiller</button>
+    </div>
+
+    <button class="btn" id="start-game">Start spillet</button>
+    <button class="btn secondary" id="show-rules">Regler</button>
+
+    <div class="card" style="margin-top:14px">
+      <h2>Rekorder</h2>
+      <div class="records" id="records"></div>
+    </div>
+  </section>
+
+  <!-- SPILL -->
+  <section id="game" hidden>
+    <div class="topbar">
+      <button class="chip-btn" id="to-menu" aria-label="Til meny">‹ Meny</button>
+      <h2 id="game-title">Yatzy</h2>
+      <button class="chip-btn" id="open-log">Kastlogg</button>
+    </div>
+    <div class="turn"><strong id="turn-name"></strong><span class="muted" id="turn-info"></span></div>
+    <div class="table-felt">
+      <div class="dice" id="dice"></div>
+      <p class="hint" id="hint"></p>
+    </div>
+    <div class="actions">
+      <button class="btn confirm" id="confirm" hidden></button>
+      <button class="btn" id="roll">Kast terningene</button>
+    </div>
+    <table id="board"></table>
+  </section>
+
+  <!-- SLUTT -->
+  <section id="end" hidden>
+    <h1>Ferdig!</h1>
+    <p class="muted" id="end-sub"></p>
+    <ol class="podium" id="podium"></ol>
+    <div class="ad" id="ad">
+      <div>Annonseplass – reklame vises bare her, mellom spill</div>
+      <button class="chip-btn" id="remove-ads">Fjern reklame for alltid – 49 kr</button>
+    </div>
+    <button class="btn" id="again">Spill igjen</button>
+    <button class="btn secondary" id="end-menu">Til start</button>
+  </section>
+
+  <!-- REGLER -->
+  <section id="rules" hidden>
+    <div class="topbar">
+      <button class="chip-btn" id="rules-back">‹ Tilbake</button>
+      <h2>Regler</h2>
+    </div>
+    <div id="rules-body"></div>
+  </section>
+</main>
+
+<!-- Bytt spiller -->
+<div class="overlay" id="handoff" hidden>
+  <div class="card handoff">
+    <p class="muted">Gi telefonen til</p>
+    <strong id="handoff-name"></strong>
+    <button class="btn" id="handoff-ok">Jeg er klar</button>
+  </div>
+</div>
+
+<!-- Kastlogg -->
+<div class="overlay" id="log" hidden>
+  <div class="card" role="dialog" aria-labelledby="log-title">
+    <div class="topbar"><h2 id="log-title">Kastlogg</h2><button class="chip-btn" id="close-log">Lukk</button></div>
+    <p class="muted" style="font-size:14px">Alle kast i dette spillet. Terningene trekkes med nettleserens kryptografiske tilfeldighetsgenerator, og den samme for alle spillere. Ingen justering for hvem som kaster.</p>
+    <h2 style="font-size:16px">Fordeling av øyne</h2>
+    <div class="bars" id="bars"></div>
+    <ul class="log" id="log-list"></ul>
+  </div>
+</div>
+
+<script src="game.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

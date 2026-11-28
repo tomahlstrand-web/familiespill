@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Ordgåte</title>
+<meta name="description" content="Dagens ord på norsk. Gjett ordet på fem bokstaver på seks forsøk. Nytt ord hver dag.">
+<meta name="theme-color" content="#2f5d8a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ordgåte">
+<style>
+  :root {
+    --bg: #f7f5f0; --surface: #ffffff; --text: #1c2025; --muted: #646b73; --line: #d3d6da;
+    --tile-border: #c7cbd0; --key: #dfe2e6; --accent: #2f5d8a; --accent-ink: #fff;
+    --correct: #4e9a5b; --present: #c9a227; --absent: #7b8088; --on-color: #fff;
+    color-scheme: light;
+  }
+  :root[data-contrast="true"] { --correct: #e0702a; --present: #3d8fd6; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121417; --surface: #1c1f23; --text: #eef0f2; --muted: #9aa1a9; --line: #33383e;
+      --tile-border: #444a51; --key: #3a3f46; --accent: #5b8fc4; --absent: #3d4249; color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent; overscroll-behavior: none;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .app {
+    display: flex; flex-direction: column; height: 100dvh; max-width: 520px; margin: 0 auto;
+    padding: env(safe-area-inset-top) 8px calc(8px + env(safe-area-inset-bottom));
+  }
+  header { display: flex; align-items: center; gap: 4px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  header h1 { flex: 1; margin: 0; font-size: 26px; letter-spacing: .02em; text-align: center; }
+  header h1 small { display: block; font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+  .icon { width: 44px; height: 44px; border: 0; background: transparent; border-radius: 10px; font-size: 20px; display: grid; place-items: center; }
+  .icon:hover { background: var(--key); }
+  .icon svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .mode-pill { font-size: 13px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; min-height: 36px; }
+  .mode-pill[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+  .board-wrap { flex: 1; display: grid; place-items: center; min-height: 0; padding: 10px 0; }
+  .board { display: grid; grid-template-rows: repeat(6, 1fr); gap: 6px; height: min(100%, 400px); aspect-ratio: 5 / 6; }
+  .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .row.shake { animation: shake .4s; }
+  @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+  .tile {
+    border: 2px solid var(--tile-border); display: grid; place-items: center; text-transform: uppercase;
+    font-weight: 800; font-size: clamp(22px, 7vw, 32px); user-select: none; background: var(--surface);
+  }
+  .tile.filled { border-color: var(--muted); animation: pop .1s; }
+  @keyframes pop { 50% { transform: scale(1.08); } }
+  .tile.correct, .tile.present, .tile.absent { color: var(--on-color); border-color: transparent; }
+  .tile.correct { background: var(--correct); }
+  .tile.present { background: var(--present); }
+  .tile.absent { background: var(--absent); }
+  .tile.flip { animation: flip .5s ease both; }
+  @keyframes flip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+  .row.win .tile { animation: bounce .5s ease both; }
+  @keyframes bounce { 40% { transform: translateY(-14px); } 70% { transform: translateY(4px); } }
+  @media (prefers-reduced-motion: reduce) { .tile, .row { animation: none !important; } }
+
+  .keyboard { display: grid; gap: 7px; padding-top: 4px; user-select: none; }
+  .krow { display: flex; gap: 5px; justify-content: center; }
+  .key {
+    flex: 1; min-width: 0; height: 56px; border: 0; border-radius: 6px; background: var(--key);
+    font-weight: 700; font-size: 17px; text-transform: uppercase; padding: 0;
+  }
+  .key.wide { flex: 1.6; font-size: 13px; }
+  .key.correct { background: var(--correct); color: var(--on-color); }
+  .key.present { background: var(--present); color: var(--on-color); }
+  .key.absent { background: var(--absent); color: var(--on-color); opacity: .85; }
+  .key svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+  .toast {
+    position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 30;
+    background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-weight: 650;
+    pointer-events: none; max-width: calc(100vw - 32px); text-align: center;
+  }
+
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: grid; place-items: center; padding: 16px; z-index: 20; }
+  .modal { background: var(--surface); border-radius: 16px; width: 100%; max-width: 440px; max-height: 88dvh; overflow: auto; padding: 18px 18px 20px; position: relative; }
+  .modal h2 { margin: 0 0 12px; font-size: 20px; text-align: center; }
+  .modal .close { position: absolute; top: 8px; right: 8px; }
+  .modal p, .modal li { color: var(--text); }
+  .modal .muted { color: var(--muted); font-size: 14px; }
+  .example { display: grid; grid-template-columns: repeat(5, 40px); gap: 4px; margin: 6px 0 4px; }
+  .example .tile { height: 40px; font-size: 20px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; margin-bottom: 16px; }
+  .stats b { display: block; font-size: 30px; line-height: 1.1; }
+  .stats span { font-size: 12px; color: var(--muted); }
+  .dist { display: grid; gap: 4px; margin-bottom: 16px; }
+  .dist div { display: grid; grid-template-columns: 14px 1fr; gap: 6px; align-items: center; font-size: 14px; }
+  .dist span { background: var(--absent); color: var(--on-color); text-align: right; padding: 1px 6px; min-width: 22px; font-weight: 700; border-radius: 3px; }
+  .dist span.me { background: var(--correct); }
+  .answer { text-align: center; font-size: 15px; margin: 0 0 12px; }
+  .answer b { text-transform: uppercase; letter-spacing: .1em; font-size: 22px; display: block; }
+  .actions { display: flex; gap: 10px; align-items: center; }
+  .next { flex: 1; text-align: center; }
+  .next b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
+  .btn { flex: 1; min-height: 52px; border: 0; border-radius: 12px; background: var(--correct); color: #fff; font-weight: 750; font-size: 18px; }
+  .btn.secondary { background: var(--key); color: var(--text); }
+  .setting { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .setting small { display: block; color: var(--muted); }
+  .switch { width: 52px; height: 30px; border-radius: 999px; border: 0; background: var(--key); position: relative; flex: none; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .switch[aria-checked="true"] { background: var(--correct); }
+  .switch[aria-checked="true"]::after { left: 25px; }
+  .credit { font-size: 12px; color: var(--muted); margin-top: 14px; }
+  .credit a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="icon" id="btn-help" aria-label="Slik spiller du">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5"/><path d="M12 17.5h.01"/></svg>
+    </button>
+    <button class="mode-pill" id="btn-mode" aria-pressed="false">Øv</button>
+    <h1>Ordgåte<small id="subtitle"></small></h1>
+    <button class="icon" id="btn-stats" aria-label="Statistikk">
+      <svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>
+    </button>
+    <button class="icon" id="btn-settings" aria-label="Innstillinger">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <div class="board-wrap"><div class="board" id="board" role="grid" aria-label="Spillebrett"></div></div>
+  <div class="keyboard" id="keyboard" aria-label="Tastatur"></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- Slik spiller du -->
+<div class="overlay" id="m-help" hidden>
+  <div class="modal" role="dialog" aria-labelledby="h-help">
+    <button class="icon close" data-close aria-label="Lukk">✕</button>
+    <h2 id="h-help">Slik spiller du</h2>
+    <p>Gjett dagens ord på <strong>seks forsøk</strong>. Hvert forsøk må være et norsk ord på fem bokstaver.</p>
+    <p class="muted">Etter hvert forsøk skifter rutene farge:</p>
+    <div class="example"><div class="tile correct">s</div><div class="tile">k</div><div class="tile">o</div><div class="tile">l</div><div class="tile">e</div></div>
+    <p class="muted"><strong>S</strong> er i ordet og på riktig plass.</p>
+    <div class="example"><div class="tile">b</div><div class="tile present">ø</div><div class="tile">k</div><div class="tile">e</div><div class="tile">r</div></div>
+    <p class="muted"><strong>Ø</strong> er i ordet, men på feil plass.</p>
+    <div class="example"><div class="tile">l</div><div class="tile">a</div><div class="tile">m</div><div class="tile absent">p</div><div class="tile">e</div></div>
+    <p class="muted"><strong>P</strong> er ikke i ordet.</p>
+    <p>Alle bøyningsformer godtas, som <em>huset</em>, <em>løper</em> og <em>bøker</em>. Det kommer et nytt ord hver dag ved midnatt, og alle får det samme ordet.</p>
+    <p class="muted">Trykk <strong>Øv</strong> øverst for å spille så mange ekstra ord du vil.</p>
+    <p class="credit">Ordliste: <a href="https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-5/" target="_blank" rel="noopener">Norsk ordbank</a>, Språkbanken ved Nasjonalbiblioteket (CC BY 4.0).</p>
+  </div>
+</div>
+
+<!-- Statistikk / resultat -->
+<div class="overlay" id="m-stats" hidden>
+  <div class="modal" role="dialog" aria-labelledby="h-stats">
+    <button class="icon close" data-close aria-label="Lukk">✕</button>
+    <h2 id="h-stats">Statistikk</h2>
+    <div id="result"></div>
+    <div class="stats" id="stats"></div>
+    <h2 style="font-size:16px">Antall forsøk</h2>
+    <div class="dist" id="dist"></div>
+    <div class="actions" id="stats-actions"></div>
+  </div>
+</div>
+
+<!-- Innstillinger -->
+<div class="overlay" id="m-settings" hidden>
+  <div class="modal" role="dialog" aria-labelledby="h-settings">
+    <button class="icon close" data-close aria-label="Lukk">✕</button>
+    <h2 id="h-settings">Innstillinger</h2>
+    <div class="setting">
+      <div>Høy kontrast<small>Oransje og blå i stedet for grønn og gul, bedre ved fargeblindhet</small></div>
+      <button class="switch" id="sw-contrast" role="switch" aria-checked="false" aria-label="Høy kontrast"></button>
+    </div>
+    <div class="setting">
+      <div>Vanskelig modus<small>Hint du har funnet, må brukes i neste forsøk</small></div>
+      <button class="switch" id="sw-hard" role="switch" aria-checked="false" aria-label="Vanskelig modus"></button>
+    </div>
+    <p class="credit">Ordgåte lagrer ingenting utenfor telefonen din. Ingen innlogging, ingen sporing.<br>
+      Ordliste: <a href="https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-5/" target="_blank" rel="noopener">Norsk ordbank</a>, Språkbanken ved Nasjonalbiblioteket, lisens CC BY 4.0.</p>
+  </div>
+</div>
+
+<script src="words.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
