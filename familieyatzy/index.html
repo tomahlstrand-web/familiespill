@@ -160,6 +160,12 @@
   .podium li:first-child { border: 2px solid var(--gold); font-weight: 750; font-size: 22px; }
   .ad { border: 2px dashed var(--line); border-radius: var(--radius); padding: 18px; text-align: center; color: var(--muted); margin-bottom: 14px; }
   .ad button { margin-top: 8px; }
+  .fb-link {
+    display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 10px;
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+    color: var(--text); text-decoration: none; font-weight: 650;
+  }
+  .privacy { font-size: 13px; color: var(--muted); margin-top: 14px; }
   .rules dt { font-weight: 650; margin-top: 8px; }
   .rules dd { margin: 0 0 4px; color: var(--muted); }
 </style>
@@ -193,11 +199,14 @@
 
     <button class="btn" id="start-game">Start spillet</button>
     <button class="btn secondary" id="show-rules">Regler</button>
+    <a class="fb-link" hidden>💬 Gi tilbakemelding</a>
 
     <div class="card" style="margin-top:14px">
       <h2>Rekorder</h2>
       <div class="records" id="records"></div>
     </div>
+    <p class="privacy">Spill og rekorder lagres bare på telefonen din. Ingen innlogging, ingen informasjonskapsler.
+      <span id="privacy-count" hidden>Vi teller antall besøk anonymt med GoatCounter, uten å lagre noe om deg.</span></p>
   </section>
 
   <!-- SPILL -->
@@ -230,6 +239,7 @@
     </div>
     <button class="btn" id="again">Spill igjen</button>
     <button class="btn secondary" id="end-menu">Til start</button>
+    <a class="fb-link" hidden>💬 Hva synes du om spillet? Si fra</a>
   </section>
 
   <!-- REGLER -->
@@ -262,6 +272,7 @@
   </div>
 </div>
 
+<script src="config.js"></script>
 <script src="game.js"></script>
 <script src="app.js"></script>
 </body>

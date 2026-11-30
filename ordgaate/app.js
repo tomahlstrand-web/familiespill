@@ -5,6 +5,7 @@
   const SVAR = window.ORD.svar;
   const GYLDIGE = new Set(window.ORD.gyldige.split(' '));
   for (const w of SVAR) GYLDIGE.add(w);
+  const Spill = window.Spill || { track() {}, wireFeedback() {}, counting: false };
 
   const $ = s => document.querySelector(s);
   const KEY = 'ordgaate:';
@@ -125,7 +126,11 @@
     current = '';
     const won = guess === g.answer;
     const lost = !won && g.guesses.length >= L.TRIES;
-    if (won || lost) { g.done = true; g.won = won; if (mode === 'daily') recordStats(won, g.guesses.length); }
+    if (won || lost) {
+      g.done = true; g.won = won;
+      if (mode === 'daily') recordStats(won, g.guesses.length);
+      Spill.track(mode === 'daily' ? (won ? `ordgaate-vunnet-${g.guesses.length}` : 'ordgaate-tapt') : 'ordgaate-ovingsrunde');
+    }
     save();
 
     // Avsløring med flipp, én rute om gangen
@@ -210,6 +215,7 @@
       const g = game();
       const title = mode === 'daily' ? `Ordgåte #${today}` : 'Ordgåte (øving)';
       const text = L.shareText(title, g.guesses, g.answer, g.won, settings.contrast);
+      Spill.track('ordgaate-delt');
       try {
         if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ text });
         else { await navigator.clipboard.writeText(text); toast('Kopiert! Lim inn i chatten'); }
@@ -260,6 +266,11 @@
   save();
   renderSettings();
   renderAll();
+  Spill.wireFeedback('Ordgåte', () => {
+    const g = game();
+    return `Dagens ord nr. ${today}${mode === 'practice' ? ' (øving)' : ''}\nMine forsøk: ${g.guesses.join(', ') || 'ingen ennå'}`;
+  });
+  $('#privacy-count').hidden = !Spill.counting;
   if (!load('seenHelp', false)) { open('#m-help'); store('seenHelp', true); }
   else if (daily.done) setTimeout(openStats, 400);
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});

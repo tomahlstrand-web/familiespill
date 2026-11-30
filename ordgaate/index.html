@@ -114,6 +114,11 @@
   .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
   .switch[aria-checked="true"] { background: var(--correct); }
   .switch[aria-checked="true"]::after { left: 25px; }
+  .fb-link {
+    display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-top: 14px;
+    border: 1px solid var(--line); border-radius: 12px; color: var(--text); text-decoration: none; font-weight: 650;
+  }
+  .fb-link:hover { background: var(--key); }
   .credit { font-size: 12px; color: var(--muted); margin-top: 14px; }
   .credit a { color: inherit; }
 </style>
@@ -155,6 +160,7 @@
     <p class="muted"><strong>P</strong> er ikke i ordet.</p>
     <p>Alle bøyningsformer godtas, som <em>huset</em>, <em>løper</em> og <em>bøker</em>. Det kommer et nytt ord hver dag ved midnatt, og alle får det samme ordet.</p>
     <p class="muted">Trykk <strong>Øv</strong> øverst for å spille så mange ekstra ord du vil.</p>
+    <a class="fb-link" hidden>💬 Gi tilbakemelding</a>
     <p class="credit">Ordliste: <a href="https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-5/" target="_blank" rel="noopener">Norsk ordbank</a>, Språkbanken ved Nasjonalbiblioteket (CC BY 4.0).</p>
   </div>
 </div>
@@ -169,6 +175,7 @@
     <h2 style="font-size:16px">Antall forsøk</h2>
     <div class="dist" id="dist"></div>
     <div class="actions" id="stats-actions"></div>
+    <a class="fb-link" hidden>💬 Fant du et ord som ble avvist? Si fra</a>
   </div>
 </div>
 
@@ -185,11 +192,14 @@
       <div>Vanskelig modus<small>Hint du har funnet, må brukes i neste forsøk</small></div>
       <button class="switch" id="sw-hard" role="switch" aria-checked="false" aria-label="Vanskelig modus"></button>
     </div>
-    <p class="credit">Ordgåte lagrer ingenting utenfor telefonen din. Ingen innlogging, ingen sporing.<br>
+    <a class="fb-link" hidden>💬 Gi tilbakemelding</a>
+    <p class="credit">Spillet og statistikken din lagres bare på telefonen din. Ingen innlogging, ingen reklame, ingen informasjonskapsler.
+      <span id="privacy-count" hidden>Vi teller antall besøk anonymt med GoatCounter, uten å lagre noe om deg.</span><br>
       Ordliste: <a href="https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-5/" target="_blank" rel="noopener">Norsk ordbank</a>, Språkbanken ved Nasjonalbiblioteket, lisens CC BY 4.0.</p>
   </div>
 </div>
 
+<script src="config.js"></script>
 <script src="words.js"></script>
 <script src="logic.js"></script>
 <script src="app.js"></script>

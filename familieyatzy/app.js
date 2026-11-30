@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   const G = window.YatzyGame;
+  const Spill = window.Spill || { track() {}, wireFeedback() {}, counting: false };
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -308,6 +309,8 @@
     }
     store('stats', stats);
     store('game', null);
+    const humansN = S.players.filter(p => !p.ai).length;
+    Spill.track(`yatzy-ferdig-${S.mode}-${humansN}menneske${humansN === 1 ? '' : 'r'}-${S.players.length - humansN}data`);
 
     show('end');
     $('#end-sub').textContent = `${mode().name} · ${ranked[0].name} vant!` + (newRecord ? ' Ny rekord! 🎉' : '');
@@ -337,6 +340,8 @@
 
   // ---------------- Oppstart ----------------
   renderStart();
+  Spill.wireFeedback('Familieyatzy', () => `Spillmodus: ${setup.mode === 'maxi' ? 'Maxi Yatzy' : 'Yatzy'}, ${setup.players.length} spillere`);
+  $('#privacy-count').hidden = !Spill.counting;
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
